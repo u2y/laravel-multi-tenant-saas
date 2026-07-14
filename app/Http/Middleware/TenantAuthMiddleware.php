@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+class TenantAuthMiddleware
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (!Auth::guard('tenant')->check()) {
+
+            return redirect()->route('tenant.login', [
+                'schema' => $request->route('schema')
+            ]);
+        }
+
+        return $next($request);
+    }
+}
